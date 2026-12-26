@@ -1,6 +1,7 @@
 {%- include header.html %}
 {%- if site.layout == 'stacked' %}
         <header class="header p-responsive text-center pt-4">
+        {%- include theme-toggle.html %}
         {%- include masthead.html metadata=true %}
         </header>
         <main class="container-lg py-3 p-responsive text-center">
