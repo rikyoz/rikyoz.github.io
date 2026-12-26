@@ -9,6 +9,40 @@ $dark-theme-color: #37474F; //Material Blue Gray 800
 //lighten(#263238, 10%);//#263238; //Material Blue Gray 900
 $light-theme-color: #ECEFF1; //Material Blue Gray 50
 
+// Applies the content when the dark mode is active, either chosen by the user or by the system.
+// The data-color-mode attribute of <html> is also what Primer CSS uses; it is set by theme.js.
+@mixin dark-mode {
+    [data-color-mode=dark] & {
+        @content;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        [data-color-mode=auto] & {
+            @content;
+        }
+    }
+}
+
+body {
+    --page-bg: #{$light-theme-color};
+    --page-text: #{$dark-theme-color};
+    --accent-text: #{$theme-color};
+    --heading-shadow: #{rgba($dark-theme-color, .4)};
+    --timeline-icon-border: #fff;
+    --scrollbar-track: #{rgba(39, 48, 53, .1)};
+    --scrollbar-thumb: #373f47;
+
+    @include dark-mode {
+        --page-bg: #1f282d;
+        --page-text: #CFD8DC; //Material Blue Gray 100
+        --accent-text: #64B5F6; //Material Blue 300
+        --heading-shadow: #{rgba(0, 0, 0, .4)};
+        --timeline-icon-border: #{$dark-theme-color};
+        --scrollbar-track: #{rgba(0, 0, 0, .2)};
+        --scrollbar-thumb: #546E7A; //Material Blue Gray 600
+    }
+}
+
 /* open-sans-regular - latin */
 @font-face {
   font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
@@ -91,8 +125,8 @@ html, body {
 
 body {
     //overflow: overlay;
-    background-color: $light-theme-color !important;
-    color: $dark-theme-color;
+    background-color: var(--page-bg) !important;
+    color: var(--page-text);
     font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
     font-display: swap;
     font-smoothing: antialiased;
@@ -107,18 +141,18 @@ body {
     }
 
     &::-webkit-scrollbar-track {
-        background: rgba(39, 48, 53, .1);
+        background: var(--scrollbar-track);
     }
 
     &::-webkit-scrollbar-thumb {
-        background-color: rgb(55, 63, 71);
+        background-color: var(--scrollbar-thumb);
         outline: 1px solid slategrey;
         border-radius: .375em;
     }
 }
 
 main a, footer a {
-    color: $dark-theme-color;
+    color: var(--page-text);
 }
 
 header {
@@ -178,6 +212,45 @@ header {
     }
 }
 
+.theme-toggle {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 1;
+    padding: 8px;
+    line-height: 0;
+    color: #fff;
+    background: transparent;
+    border: 0;
+    border-radius: 4px;
+    cursor: pointer;
+    opacity: .7;
+    transition: opacity ease-in 250ms;
+
+    &:hover, &:focus-visible {
+        opacity: 1;
+    }
+
+    &:focus-visible {
+        outline: 2px solid #fff;
+    }
+
+    // The icon shows the mode that the button switches to.
+    .theme-toggle-sun {
+        display: none;
+    }
+
+    @include dark-mode {
+        .theme-toggle-sun {
+            display: inline-block;
+        }
+
+        .theme-toggle-moon {
+            display: none;
+        }
+    }
+}
+
 /* IE9, IE10, IE11 */
 @media screen and (min-width:0\0) {
     .CircleBadge { border: solid #fff; }
@@ -207,8 +280,8 @@ main {
         align-items: center;
         text-align: center;
         width: 100%;
-        color: $dark-theme-color;
-        text-shadow: 1px 1px 3px rgba($dark-theme-color, .4);
+        color: var(--page-text);
+        text-shadow: 1px 1px 3px var(--heading-shadow);
         font-weight: 400;
         margin: 10px 0;
 
@@ -230,7 +303,7 @@ main {
     }
 
     div > .f4 {
-        color: $dark-theme-color !important;
+        color: var(--page-text) !important;
     }
 }
 
@@ -292,7 +365,7 @@ h2 strong {
         -webkit-transition: color ease-in 250ms;
 
         &:hover {
-            color: $theme-color;
+            color: var(--accent-text);
         }
     }
 }
@@ -321,11 +394,16 @@ h2 strong {
 }
 
 @mixin repo-color($color, $icon) {
+    --repo-text: #{darken($color, 25%)};
     position: relative;
-    color: darken($color, 25%);
+    color: var(--repo-text);
     background-color: fade-out($color, .9);
     border-color: fade-out($color, .5) !important;
     overflow: hidden;
+
+    @include dark-mode {
+        --repo-text: #{mix(#fff, $color, 60%)};
+    }
 
     &::before {
         content: $icon;
@@ -354,20 +432,21 @@ h2 strong {
     }
 
     .language {
-        color: darken($color, 25%);
+        color: var(--repo-text);
     }
 
     .icon {
-        fill: darken($color, 25%);
+        fill: var(--repo-text);
         background: transparent;
     }
 
     a {
-        color: darken($color, 25%);
+        color: var(--repo-text);
     }
 }
 
 .repo {
+    --repo-text: #4078c0;
     background-color: fade-out(#4078c0, .9);
     background-clip: border-box;
     border-style: solid;
@@ -377,8 +456,16 @@ h2 strong {
     -webkit-transition: .2s;
     transition: .2s;
 
+    @include dark-mode {
+        --repo-text: #8cb4e8;
+
+        .icon {
+            fill: var(--repo-text);
+        }
+    }
+
     a {
-        color: #4078c0;
+        color: var(--repo-text);
         text-decoration: none;
     }
 
@@ -424,7 +511,7 @@ h2 strong {
 
     h3 {
         text-transform: capitalize;
-        color: $theme-color;
+        color: var(--accent-text);
         font-weight: 600;
         margin-bottom: 2px;
     }
@@ -538,7 +625,7 @@ $timeline-item-card-radius: 8px;
             position: absolute;
             color: #fff;
             text-align: center;
-            border: .20rem solid #fff;
+            border: .20rem solid var(--timeline-icon-border);
             box-shadow: 0 2px 0 rgba(0, 0, 0, .1), inset 0 2px 0 rgba(0, 0, 0, .1);
 
             svg {
@@ -547,7 +634,7 @@ $timeline-item-card-radius: 8px;
         }
 
         .timeline-content {
-            color: $dark-theme-color !important;
+            color: var(--page-text) !important;
             padding: 0;
             text-align: right;
             transition: $timeline-transition;
@@ -564,7 +651,7 @@ $timeline-item-card-radius: 8px;
             }
 
             h3 {
-                color: $theme-color;
+                color: var(--accent-text);
             }
 
             .degree-type {
@@ -691,6 +778,13 @@ footer {
         max-height: 42px;
     }
 
+    // The "HTML" and "CSS" labels of the icons are black.
+    @include dark-mode {
+        .html5-icon path:not([fill]), .css3-icon path[fill="#131313"] {
+            fill: var(--page-text);
+        }
+    }
+
     .html5-icon:hover {
         filter: -webkit-drop-shadow(0 2px 5px rgba(228, 76, 38, .5));
         filter: -moz-drop-shadow(0 2px 5px rgba(228, 76, 38, .5));
@@ -713,11 +807,11 @@ footer {
         max-width: 25px;
 
         svg {
-            fill: $dark-theme-color !important;
+            fill: var(--page-text) !important;
             vertical-align: text-bottom;
 
             &:hover {
-                fill: $theme-color !important;
+                fill: var(--accent-text) !important;
             }
         }
     }
